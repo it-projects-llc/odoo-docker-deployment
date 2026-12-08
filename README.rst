@@ -15,7 +15,7 @@
 
 .. code-block:: sh
 
-   export ODOO_VERSION=14.0  # Используем его для выполнения каких-либо команд данной инструкции.
+   export ODOO_VERSION=20.0  # Используем его для выполнения каких-либо команд данной инструкции.
    export ODOO_DATABASE=mycompany  # название базы, в котором все будем устанавливать
    export ODOO_PORT=8069  # порт, на котором будет запущен odoo
    export LONGPOLLING_PORT=8072  # порт, на котором будет запущен longpolling
@@ -24,7 +24,7 @@
 
 .. code-block:: sh
 
-   sudo chown 101:101 backups
+   sudo chown 100:101 backups
 
 - Генерируем конфиг-файлы (nginx.conf и docker-compose.yml):
 
@@ -40,9 +40,9 @@
   Среди них:
 
   - список каталогов с модулями.
-    Для ``auto_backup`` каталог уже добавлен, а для остальных делаем по примеру.
+    Для ``server-tools`` каталог уже добавлен, а для остальных делаем по примеру.
 
-  - ``admin_password``.
+  - ``admin_passwd``.
     Оставлять стандартным не рекомендую.
 
 - В каталоге ``vendor`` клонируем репозитории с модулями.
@@ -51,7 +51,7 @@
 .. code-block:: sh
 
    cd vendor
-   git clone https://github.com/Yenthe666/auto_backup.git -b $ODOO_VERSION --single-branch
+   git clone https://github.com/OCA/server-tools.git -b $ODOO_VERSION --single-branch --depth 1
 
 Установка docker и docker-compose
 ---------------------------------
@@ -132,13 +132,17 @@
 
 - Логин: admin, пароль: admin
 - Основное меню >> Settings >> Activate developer mode
-- Основное меню >> Settings >> Technical >> Configure back-ups
-- Create
-- Параметры по-умолчанию заданы корректно. Save
-- Technical >> Scheduled Actions
-- Открываем Backup scheduler
-- Нажимаем на "Run manually"
+- Основное меню >> Settings >> Technical >> Database Structure >> Automated Backups
+- New
+- Проверяем параметры резервного копирования:
+
+  - **Folder**: ``/odoo/backups`` (должен совпадать с примонтированным каталогом ``./backups``)
+  - **Backup Type**: ``zip`` (включает filestore) или ``pg_dump custom format``
+  - При необходимости задаём срок хранения локальных копий (retention) в поле Days To Keep и параметры SFTP в поле Method (Local disk / Remote SFTP server)
+- Technical >> Automation >> Scheduled Actions
+- Открываем Backup Scheduler
+- Нажимаем на "Run Manually"
 - При успехе в каталоге backups будет создан дамп
-- Переключаем значение поле Active. Должно иметь состояние "Включено"
+- Поле Active должно иметь состояние "Включено"
 
 Готово. Дальше уже устанавливаем нужные модули, настраиваем пользователей и прочее
